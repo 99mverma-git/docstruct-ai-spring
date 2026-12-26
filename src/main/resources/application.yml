@@ -1,5 +1,5 @@
 # Every value can be overridden with an environment variable, e.g. DB_PASSWORD=secret.
-# The defaults match docker-compose.yml, so the app runs locally with no extra setup.
+# The defaults run everything locally with no API keys: local extractor, rule-based enrichment.
 spring:
   application:
     name: docstruct
@@ -17,9 +17,65 @@ spring:
 
   kafka:
     bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      # A new worker starts from the oldest unprocessed message instead of skipping it.
+      auto-offset-reset: earliest
+
+  servlet:
+    multipart:
+      max-file-size: 20MB
+      max-request-size: 20MB
+
+  # Spring AI: every model type is off unless switched on with an environment variable.
+  # To use an LLM: DOCSTRUCT_CHAT_MODEL=openai, OPENAI_API_KEY=..., DOCSTRUCT_ENRICHMENT=llm
+  # Any OpenAI-compatible API works by changing OPENAI_BASE_URL (Groq, Ollama, Azure OpenAI proxy ...).
+  ai:
+    model:
+      chat: ${DOCSTRUCT_CHAT_MODEL:none}
+      embedding: ${DOCSTRUCT_EMBEDDING_MODEL:none}
+      image: none
+      audio:
+        speech: none
+        transcription: none
+      moderation: none
+    openai:
+      api-key: ${OPENAI_API_KEY:not-set}
+      base-url: ${OPENAI_BASE_URL:https://api.openai.com}
+      chat:
+        options:
+          model: ${OPENAI_CHAT_MODEL:gpt-4o-mini}
+          temperature: 0.0
+      embedding:
+        options:
+          model: ${OPENAI_EMBEDDING_MODEL:text-embedding-3-small}
 
 server:
   port: ${SERVER_PORT:8080}
+
+docstruct:
+  storage:
+    directory: ${DOCSTRUCT_STORAGE_DIR:./data/uploads}
+  extraction:
+    # local = PDFBox + Apache POI (free, offline); azure = Azure AI Document Intelligence
+    provider: ${DOCSTRUCT_EXTRACTOR:local}
+    azure:
+      endpoint: ${AZURE_DOCUMENT_INTELLIGENCE_ENDPOINT:}
+      key: ${AZURE_DOCUMENT_INTELLIGENCE_KEY:}
+      model: prebuilt-layout
+  enrichment:
+    # rules = keyword and pattern rules (free, offline); llm = Spring AI chat model
+    provider: ${DOCSTRUCT_ENRICHMENT:rules}
+    batch-size: 25
+  embeddings:
+    # Needs DOCSTRUCT_EMBEDDING_MODEL=openai. Without it, similar search uses pg_trgm text similarity.
+    enabled: ${DOCSTRUCT_EMBEDDINGS:false}
+  review:
+    # Components below this confidence go to human review.
+    confidence-threshold: 0.6
+    # Documents where less than this share of the source text reached the output get a warning.
+    min-text-coverage: 0.9
+  messaging:
+    uploaded-topic: docstruct.documents.uploaded
 
 management:
   endpoints:
@@ -39,4 +95,4 @@ info:
   app:
     name: DocStruct AI
     description: Unstructured PDF/Word documents to schema-driven structured components
-    version: 0.2.0
+    version: 0.3.0

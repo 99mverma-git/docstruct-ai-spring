@@ -35,6 +35,7 @@ flowchart TD
 ## Roadmap
 
 - [x] **Step 1:** Basic Spring Boot application, package structure, CI
+- [x] **UI:** React + TypeScript frontend with backend status dashboard
 - [ ] **Step 2:** Local infrastructure: PostgreSQL + pgvector, Kafka (Docker Compose)
 - [ ] **Step 3:** Upload API + background processing
 - [ ] **Step 4:** Layout extraction with Azure AI Document Intelligence
@@ -47,6 +48,11 @@ flowchart TD
 ## Project structure
 
 ```
+frontend/                       React + TypeScript UI (Vite)
+├── src/api/       typed calls to the backend
+├── src/components/ layout, status badge, shared pieces
+└── src/pages/     Dashboard, Upload, Documents, Review
+
 src/main/java/com/docstruct/
 ├── DocStructApplication.java   entry point
 ├── ingestion/     upload endpoints, queueing
@@ -61,28 +67,44 @@ src/main/java/com/docstruct/
 
 ## Run locally
 
-**Prerequisites:** Java 21 and Git.
+**Prerequisites:** Java 21, Node.js 22 and Git.
 
 ```bash
 git clone https://github.com/99mverma-git/docstruct-ai-spring.git
 cd docstruct-ai-spring
+```
+
+**1. Start the backend** (terminal 1)
+
+```bash
 ./mvnw spring-boot:run            # Windows: mvnw.cmd spring-boot:run
 ```
 
-Then open:
+Backend endpoints:
 
 - http://localhost:8080/actuator/health → `{"status":"UP"}`
 - http://localhost:8080/actuator/info → app name, description and version
 
-Run the tests:
+**2. Start the UI** (terminal 2)
 
 ```bash
-./mvnw verify
+cd frontend
+npm install                       # first time only
+npm run dev
+```
+
+Open http://localhost:5173. The dashboard shows live backend status and refreshes every 10 seconds. During development Vite forwards `/actuator` and `/api` calls to the backend on port 8080, so no CORS setup is needed.
+
+**Run the checks**
+
+```bash
+./mvnw verify                     # backend tests
+cd frontend && npm run lint && npm run build   # UI lint, type-check and build
 ```
 
 ## Tech stack (planned)
 
-Java 21 · Spring Boot 4.1 · Spring AI · Azure AI Document Intelligence · Apache Kafka · PostgreSQL + pgvector · Keycloak · JUnit 5 · GitHub Actions
+Java 21 · Spring Boot 4.1 · React 19 + TypeScript (Vite) · Spring AI · Azure AI Document Intelligence · Apache Kafka · PostgreSQL + pgvector · Keycloak · JUnit 5 · GitHub Actions
 
 ## License
 

@@ -9,30 +9,14 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.health.actuate.endpoint.HealthEndpoint;
 import org.springframework.boot.health.contributor.Status;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
+import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.kafka.core.KafkaAdmin;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
-import org.testcontainers.kafka.KafkaContainer;
-import org.testcontainers.postgresql.PostgreSQLContainer;
 
-/**
- * Starts the whole application against real PostgreSQL (with pgvector) and Kafka running in
- * Docker. {@code @ServiceConnection} points Spring Boot at the containers automatically, so no
- * URLs or passwords are needed here.
- */
-@SpringBootTest
-@Testcontainers
+/** Starts the whole application against real PostgreSQL and Kafka and checks the infrastructure. */
+@SpringBootTest(properties = "docstruct.storage.directory=target/test-uploads")
+@Import(TestcontainersConfiguration.class)
 class DocStructApplicationTests {
-
-    @Container
-    @ServiceConnection
-    static PostgreSQLContainer postgres = new PostgreSQLContainer("pgvector/pgvector:pg17");
-
-    @Container
-    @ServiceConnection
-    static KafkaContainer kafka = new KafkaContainer("apache/kafka:4.1.0");
 
     @Autowired
     HealthEndpoint healthEndpoint;
@@ -50,19 +34,22 @@ class DocStructApplicationTests {
     }
 
     @Test
-    void flywayEnablesPgvectorExtension() {
-        Integer vectorExtensions = jdbcTemplate.queryForObject(
-                "SELECT COUNT(*) FROM pg_extension WHERE extname = 'vector'", Integer.class);
+    void flywayCreatesSchemaAndExtensions() {
+        Integer extensions = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM pg_extension WHERE extname IN ('vector', 'pg_trgm')", Integer.class);
+        Integer tables = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM information_schema.tables WHERE table_name IN ('documents','sections','components','audit_events')",
+                Integer.class);
 
-        assertThat(vectorExtensions).isEqualTo(1);
+        assertThat(extensions).isEqualTo(2);
+        assertThat(tables).isEqualTo(4);
     }
 
     @Test
     void applicationCanReachKafka() throws Exception {
         Map<String, Object> config = kafkaAdmin.getConfigurationProperties();
         try (AdminClient admin = AdminClient.create(config)) {
-            String clusterId = admin.describeCluster().clusterId().get();
-            assertThat(clusterId).isNotBlank();
+            assertThat(admin.describeCluster().clusterId().get()).isNotBlank();
         }
     }
 }

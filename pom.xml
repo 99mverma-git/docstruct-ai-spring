@@ -20,7 +20,25 @@
 
     <properties>
         <java.version>21</java.version>
+        <spring-ai.version>2.0.1</spring-ai.version>
+        <pdfbox.version>3.0.8</pdfbox.version>
+        <poi.version>5.5.1</poi.version>
+        <azure-document-intelligence.version>1.1.2</azure-document-intelligence.version>
+        <json-schema-validator.version>1.5.9</json-schema-validator.version>
     </properties>
+
+    <!-- Spring AI BOM: pins the versions of all Spring AI modules -->
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>org.springframework.ai</groupId>
+                <artifactId>spring-ai-bom</artifactId>
+                <version>${spring-ai.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
 
     <dependencies>
         <!-- REST APIs (Spring MVC + embedded Tomcat) -->
@@ -56,6 +74,34 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-kafka</artifactId>
+        </dependency>
+        <!-- Spring AI with any OpenAI-compatible API (OpenAI, Groq, Ollama ...). Switched off unless configured. -->
+        <dependency>
+            <groupId>org.springframework.ai</groupId>
+            <artifactId>spring-ai-starter-model-openai</artifactId>
+        </dependency>
+        <!-- Local document reading: PDF (PDFBox) and Word DOCX (Apache POI) -->
+        <dependency>
+            <groupId>org.apache.pdfbox</groupId>
+            <artifactId>pdfbox</artifactId>
+            <version>${pdfbox.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.poi</groupId>
+            <artifactId>poi-ooxml</artifactId>
+            <version>${poi.version}</version>
+        </dependency>
+        <!-- Azure AI Document Intelligence (prebuilt-layout model). Used when the azure extractor is selected. -->
+        <dependency>
+            <groupId>com.azure</groupId>
+            <artifactId>azure-ai-documentintelligence</artifactId>
+            <version>${azure-document-intelligence.version}</version>
+        </dependency>
+        <!-- JSON Schema validation of the structured output -->
+        <dependency>
+            <groupId>com.networknt</groupId>
+            <artifactId>json-schema-validator</artifactId>
+            <version>${json-schema-validator.version}</version>
         </dependency>
         <!-- Actuator: /actuator/health and /actuator/info -->
         <dependency>
@@ -95,6 +141,12 @@
         <dependency>
             <groupId>org.testcontainers</groupId>
             <artifactId>testcontainers-kafka</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <!-- Waits for background (Kafka) processing to finish in integration tests -->
+        <dependency>
+            <groupId>org.awaitility</groupId>
+            <artifactId>awaitility</artifactId>
             <scope>test</scope>
         </dependency>
     </dependencies>

@@ -1,0 +1,37 @@
+# Local infrastructure for DocStruct AI.
+#
+# You normally don't need to start this yourself: when the app runs from IntelliJ or with
+# ./mvnw spring-boot:run, Spring Boot's Docker Compose support starts these containers
+# and stops them again when the app stops.
+#
+# Manual control:  docker compose up -d   |   docker compose down   (add -v to delete the data)
+services:
+  postgres:
+    # PostgreSQL 17 with the pgvector extension pre-installed
+    image: pgvector/pgvector:pg17
+    labels:
+      # Tells Spring Boot to treat this image as PostgreSQL and connect to it automatically
+      org.springframework.boot.service-connection: postgres
+    environment:
+      POSTGRES_DB: ${DB_NAME:-docstruct}
+      POSTGRES_USER: ${DB_USERNAME:-docstruct}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-docstruct}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-docstruct} -d ${DB_NAME:-docstruct}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  kafka:
+    # Apache Kafka in KRaft mode (no ZooKeeper). The image's defaults run a single broker
+    # that advertises localhost:9092, which is what the app connects to.
+    image: apache/kafka:4.1.0
+    ports:
+      - "9092:9092"
+
+volumes:
+  postgres-data:

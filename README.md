@@ -36,7 +36,7 @@ flowchart TD
 
 - [x] **Step 1:** Basic Spring Boot application, package structure, CI
 - [x] **UI:** React + TypeScript frontend with backend status dashboard
-- [ ] **Step 2:** Local infrastructure: PostgreSQL + pgvector, Kafka (Docker Compose)
+- [x] **Step 2:** Local infrastructure: PostgreSQL + pgvector, Kafka (Docker Compose)
 - [ ] **Step 3:** Upload API + background processing
 - [ ] **Step 4:** Layout extraction with Azure AI Document Intelligence
 - [ ] **Step 5:** Structuring rules (section tree)
@@ -63,11 +63,17 @@ src/main/java/com/docstruct/
 ├── review/        human review queue, audit trail
 ├── storage/       PostgreSQL + pgvector persistence and search
 └── export/        JSON / XML export APIs
+
+src/main/resources/
+├── application.yml             configuration (overridable with environment variables)
+└── db/migration/               Flyway SQL migrations
+docker-compose.yml              local PostgreSQL + pgvector and Kafka
+.env.example                    template for environment variables (copy to .env)
 ```
 
 ## Run locally
 
-**Prerequisites:** Java 21, Node.js 22 and Git.
+**Prerequisites:** Java 21, Node.js 22, Docker Desktop (running) and Git.
 
 ```bash
 git clone https://github.com/99mverma-git/docstruct-ai-spring.git
@@ -80,9 +86,11 @@ cd docstruct-ai-spring
 ./mvnw spring-boot:run            # Windows: mvnw.cmd spring-boot:run
 ```
 
+Spring Boot starts PostgreSQL (with pgvector) and Kafka from `docker-compose.yml` automatically, runs the Flyway migrations, and stops the containers again when the app stops. The database data is kept in a Docker volume between runs.
+
 Backend endpoints:
 
-- http://localhost:8080/actuator/health → `{"status":"UP"}`
+- http://localhost:8080/actuator/health → `"status":"UP"` with a `db` component
 - http://localhost:8080/actuator/info → app name, description and version
 
 **2. Start the UI** (terminal 2)
@@ -98,7 +106,7 @@ Open http://localhost:5173. The dashboard shows live backend status and refreshe
 **Run the checks**
 
 ```bash
-./mvnw verify                     # backend tests
+./mvnw verify                     # backend tests (needs Docker: Testcontainers starts PostgreSQL and Kafka)
 cd frontend && npm run lint && npm run build   # UI lint, type-check and build
 ```
 

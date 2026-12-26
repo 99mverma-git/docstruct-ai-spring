@@ -245,3 +245,284 @@ code {
   font-size: 14px;
   line-height: 1.8;
 }
+
+/* ---------- Documents, components, review ---------- */
+a {
+  color: var(--primary);
+}
+
+h1 {
+  word-break: break-word;
+}
+
+.section-title {
+  margin: 28px 0 12px;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.button.secondary {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  text-decoration: none;
+}
+
+.button.danger {
+  background: var(--bad-text);
+}
+
+a.button {
+  display: inline-block;
+  text-decoration: none;
+}
+
+.link-button {
+  background: none;
+  border: none;
+  color: var(--primary);
+  cursor: pointer;
+  font-size: 12px;
+  padding: 0;
+  margin-left: auto;
+}
+
+.badge-warn {
+  background: #fdf1dc;
+  color: #8a5300;
+}
+
+.badge-info {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.error {
+  color: var(--bad-text);
+  font-size: 14px;
+}
+
+.field-error {
+  color: var(--bad-text);
+  font-size: 13px;
+  min-height: 1em;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.grid + .card,
+.card + .card,
+.grid + p,
+.card + h2 {
+  margin-top: 20px;
+}
+
+.warning-card {
+  border-color: #f0c36d;
+  background: #fffaf0;
+  margin-top: 20px;
+}
+
+.warning-card ul {
+  margin: 4px 0 8px;
+  padding-left: 20px;
+  font-size: 14px;
+}
+
+/* Upload */
+.dropzone {
+  border: 2px dashed var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  padding: 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  margin-bottom: 12px;
+}
+
+.dropzone.dragging {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+/* Document structure */
+.doc-section {
+  margin-bottom: 18px;
+}
+
+.doc-section-heading {
+  font-weight: 600;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 8px;
+}
+
+.component {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px 14px;
+  margin-bottom: 8px;
+}
+
+.component.needs-review {
+  border-color: #f0c36d;
+}
+
+.component-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+  font-size: 12px;
+}
+
+.content-text {
+  margin: 6px 0;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.content-list {
+  margin: 6px 0;
+  padding-left: 20px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.content-table {
+  margin: 6px 0;
+}
+
+.tags {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+
+.tag {
+  font-size: 11px;
+  background: var(--neutral-bg);
+  color: var(--neutral-text);
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+
+.confidence {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.confidence.low {
+  color: #8a5300;
+  font-weight: 600;
+}
+
+.similar {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border);
+  font-size: 13px;
+}
+
+.similar-item {
+  margin-bottom: 8px;
+}
+
+/* Component type colours, grouped by family */
+.type {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.type-paragraph,
+.type-note {
+  background: var(--neutral-bg);
+  color: var(--neutral-text);
+}
+
+.type-list,
+.type-table {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.type-definition {
+  background: #e7f6f4;
+  color: #12665b;
+}
+
+.type-requirement {
+  background: #efe9fb;
+  color: #5b3aa8;
+}
+
+.type-disclaimer,
+.type-risk_statement {
+  background: #fdf1dc;
+  color: #8a5300;
+}
+
+/* Review */
+.review-card .actions {
+  margin-top: 10px;
+}
+
+.edit-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 13px;
+}
+
+.edit-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--muted);
+}
+
+.edit-form select,
+.edit-form textarea,
+.edit-form input,
+.user-field input {
+  font: inherit;
+  font-size: 14px;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text);
+}
+
+.flagged {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: flex-start;
+  padding: 8px 0;
+}
+
+.user-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 24px 8px 0;
+  font-size: 12px;
+  color: var(--muted);
+}

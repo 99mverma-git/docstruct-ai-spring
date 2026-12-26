@@ -49,9 +49,13 @@ public class RuleBasedEnricher implements DocumentEnricher {
             "\\b(\\d{1,2}(?:st|nd|rd|th)?\\s+(?:January|February|March|April|May|June|July|August|September|October|November|December),?\\s+\\d{4}"
                     + "|(?:January|February|March|April|May|June|July|August|September|October|November|December)\\s+\\d{1,2},\\s+\\d{4}"
                     + "|\\d{1,2}[/-]\\d{1,2}[/-]\\d{4})\\b");
-    private static final Pattern ISSUER = Pattern.compile(
+    /** Known Indian financial regulators, matched first. */
+    private static final Pattern REGULATOR = Pattern.compile(
             "\\b(Reserve Bank of India|Securities and Exchange Board of India|Insurance Regulatory and Development Authority of India"
-                    + "|Pension Fund Regulatory and Development Authority|[A-Z][\\p{L}&.\\s]{2,60}\\s(?:Limited|Ltd\\.?|Asset Management Company|Mutual Fund|Bank|Authority))\\b");
+                    + "|Pension Fund Regulatory and Development Authority)\\b");
+    /** Otherwise capitalised words ending in Limited, Bank, Mutual Fund ... on one line (spaces only, no line breaks). */
+    private static final Pattern ORGANISATION = Pattern.compile(
+            "\\b([A-Z][\\p{L}&.]*(?: [A-Z][\\p{L}&.]*){0,7} (?:Limited|Ltd\\.?|Asset Management Company|Mutual Fund|Bank|Authority))\\b");
 
     /** Keyword → topic tag. Lower-case keywords matched against lower-case text. */
     private static final Map<String, String> TOPICS = new LinkedHashMap<>();
@@ -168,14 +172,22 @@ public class RuleBasedEnricher implements DocumentEnricher {
             type = DocumentType.POLICY_DOCUMENT;
         }
 
-        Matcher issuer = ISSUER.matcher(head);
         Matcher date = DATE.matcher(head);
         return new DocumentMetadata(
                 type,
                 document.title(),
-                issuer.find() ? issuer.group(1).trim() : null,
+                issuer(head),
                 date.find() ? date.group(1) : null,
                 summary(document));
+    }
+
+    private static String issuer(String text) {
+        Matcher regulator = REGULATOR.matcher(text);
+        if (regulator.find()) {
+            return regulator.group(1);
+        }
+        Matcher organisation = ORGANISATION.matcher(text);
+        return organisation.find() ? organisation.group(1).trim() : null;
     }
 
     /** The first two sentences of the first real paragraph, at most 300 characters. */

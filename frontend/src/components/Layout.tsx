@@ -1,21 +1,18 @@
+import { useState } from 'react'
 import { NavLink, Outlet } from 'react-router'
+import { getUserName, setUserName } from '../api/backend'
 
-interface NavItem {
-  to: string
-  label: string
-  step?: number
-}
-
-// Pages that are not built yet show the roadmap step that will add them.
-const NAV_ITEMS: NavItem[] = [
+const NAV_ITEMS = [
   { to: '/', label: 'Dashboard' },
-  { to: '/upload', label: 'Upload', step: 3 },
-  { to: '/documents', label: 'Documents', step: 5 },
-  { to: '/review', label: 'Review', step: 7 },
+  { to: '/upload', label: 'Upload' },
+  { to: '/documents', label: 'Documents' },
+  { to: '/review', label: 'Review' },
 ]
 
-/** Page frame: sidebar navigation on the left, the current page on the right. */
+/** Page frame: sidebar navigation and "your name" on the left, the current page on the right. */
 export function Layout() {
+  const [name, setName] = useState(getUserName())
+
   return (
     <div className="layout">
       <aside className="sidebar">
@@ -34,11 +31,20 @@ export function Layout() {
               end={item.to === '/'}
               className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}
             >
-              <span>{item.label}</span>
-              {item.step && <span className="nav-step">Step {item.step}</span>}
+              {item.label}
             </NavLink>
           ))}
         </nav>
+        <label className="user-field">
+          <span>Your name (for the audit trail)</span>
+          <input
+            value={name}
+            onChange={(event) => {
+              setName(event.target.value)
+              setUserName(event.target.value.trim() || 'anonymous')
+            }}
+          />
+        </label>
       </aside>
       <main className="content">
         <Outlet />

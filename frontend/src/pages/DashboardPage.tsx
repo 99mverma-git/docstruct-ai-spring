@@ -1,5 +1,13 @@
 import { useCallback, useEffect, useState } from 'react'
-import { fetchHealth, fetchInfo, type HealthResponse, type InfoResponse } from '../api/backend'
+import {
+  fetchHealth,
+  fetchInfo,
+  getPipelineConfig,
+  percent,
+  type HealthResponse,
+  type InfoResponse,
+  type PipelineConfig,
+} from '../api/backend'
 import { StatusBadge } from '../components/StatusBadge'
 
 const REFRESH_INTERVAL_MS = 10_000
@@ -7,25 +15,28 @@ const REFRESH_INTERVAL_MS = 10_000
 interface CheckResult {
   health: HealthResponse
   info: InfoResponse | null
+  config: PipelineConfig | null
   checkedAt: Date
 }
 
-/** Calls the health and info endpoints together. */
+/** Calls the health, info and pipeline-config endpoints together. */
 async function checkBackend(): Promise<CheckResult> {
-  const [health, info] = await Promise.all([fetchHealth(), fetchInfo()])
-  return { health, info, checkedAt: new Date() }
+  const [health, info, config] = await Promise.all([fetchHealth(), fetchInfo(), getPipelineConfig()])
+  return { health, info, config, checkedAt: new Date() }
 }
 
-/** Shows whether the backend is running, its health components and its app info. */
+/** Shows whether the backend is running, its health components, app info and pipeline settings. */
 export function DashboardPage() {
   const [health, setHealth] = useState<HealthResponse | null>(null)
   const [info, setInfo] = useState<InfoResponse | null>(null)
+  const [config, setConfig] = useState<PipelineConfig | null>(null)
   const [checkedAt, setCheckedAt] = useState<Date | null>(null)
   const [refreshing, setRefreshing] = useState(false)
 
   const applyResult = useCallback((result: CheckResult) => {
     setHealth(result.health)
     setInfo(result.info)
+    setConfig(result.config)
     setCheckedAt(result.checkedAt)
   }, [])
 
@@ -118,6 +129,26 @@ export function DashboardPage() {
             </dl>
           ) : (
             <p className="muted">No application info available.</p>
+          )}
+        </div>
+
+        <div className="card">
+          <h2>Pipeline</h2>
+          {config ? (
+            <dl className="details">
+              <dt>Extractor</dt>
+              <dd>{config.extractor}</dd>
+              <dt>Enrichment</dt>
+              <dd>{config.enrichment}</dd>
+              <dt>Similar search</dt>
+              <dd>{config.similarSearch}</dd>
+              <dt>Review below</dt>
+              <dd>{percent(config.confidenceThreshold)} confidence</dd>
+              <dt>Min. coverage</dt>
+              <dd>{percent(config.minTextCoverage)} of source text</dd>
+            </dl>
+          ) : (
+            <p className="muted">Available when the backend is running.</p>
           )}
         </div>
       </div>

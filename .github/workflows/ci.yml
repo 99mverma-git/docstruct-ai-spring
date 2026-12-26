@@ -20,7 +20,15 @@ jobs:
           java-version: "21"
           cache: maven
 
-      # Compiles, runs all tests and packages the jar
+      # Keeps the Maven download used by ./mvnw between runs, so CI does not depend on
+      # downloading it from Maven Central every time.
+      - name: Cache Maven wrapper
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/wrapper
+          key: maven-wrapper-${{ hashFiles('.mvn/wrapper/maven-wrapper.properties') }}
+
+      # Compiles, runs all tests (Testcontainers starts PostgreSQL and Kafka) and packages the jar
       - name: Build and test
         run: ./mvnw -B verify
 
